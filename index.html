@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Summit — Wake Up</title>
+  
+  <!-- Tailwind CSS for layout and responsive utility classes -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Roundhand, Calligraphy & Flowing Cursive Fonts + Inter for UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Bad+Script&family=Cormorant+Garamond:ital,wght@0,400;1,400;1,600&family=Dancing+Script:wght@500;600;700&family=Great+Vibes&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-top: #060918;
+      --bg-mid: #131c3d;
+      --bg-low: #252c54;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-top);
+      color: #f8fafc;
+      font-family: 'Snell Roundhand', 'Apple Chancery', 'URW Chancery L', 'Dancing Script', 'Allura', 'Alex Brush', cursive;
+      overflow-x: hidden;
+    }
+
+    .font-script-luminous {
+      font-family: 'Snell Roundhand', 'Apple Chancery', 'URW Chancery L', 'Allura', 'Great Vibes', 'Alex Brush', cursive;
+    }
+
+    .font-serif-dream {
+      font-family: 'Apple Chancery', 'Snell Roundhand', 'Dancing Script', 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .font-inter {
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Dynamic Scroll-Interpolated Sky Backdrop */
+    #sky-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background: linear-gradient(
+        180deg,
+        #050814 0%,
+        #0d1633 34%,
+        #1e254f 68%,
+        #362f5c 100%
+      );
+      will-change: background;
+    }
+
+    /* Celestial Sun/Moon Halo & Summit Dawn Glow */
+    #summit-dawn-glow {
+      position: fixed;
+      bottom: -18vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 150vw;
+      height: 85vh;
+      z-index: -2;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse at center bottom,
+        rgba(253, 224, 71, 0.34) 0%,
+        rgba(244, 114, 182, 0.16) 35%,
+        rgba(56, 189, 248, 0.08) 65%,
+        transparent 82%
+      );
+      opacity: 0.2;
+      will-change: opacity, transform;
+    }
+
+    /* Starfield & Ember Canvas */
+    #particle-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    /* Fixed Layered SVG Mountain Silhouette Container */
+    .mountain-scene {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 68vh;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .mountain-layer {
+      position: absolute;
+      bottom: -12%;
+      left: -6%;
+      width: 112%;
+      height: auto;
+      will-change: transform;
+      transform-origin: bottom center;
+    }
+
+    /* Drifting Mist Animation */
+    @keyframes driftSlow {
+      0% { transform: translateX(-4%); }
+      50% { transform: translateX(4%); }
+      100% { transform: translateX(-4%); }
+    }
+
+    .mist-layer {
+      position: fixed;
+      bottom: 0;
+      left: -10%;
+      width: 120%;
+      height: 36vh;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(
+        to top,
+        rgba(12, 18, 36, 0.85) 0%,
+        rgba(49, 46, 129, 0.25) 55%,
+        transparent 100%
+      );
+      animation: driftSlow 20s ease-in-out infinite;
+    }
+
+    /* Dreamy Legibility Shadow & Stanza Reveal */
+    .dreamy-text {
+      text-shadow: 0 2px 18px rgba(3, 7, 18, 0.9), 0 0 34px rgba(15, 23, 42, 0.72);
+      letter-spacing: 0.02em;
+      font-weight: 500;
+    }
+
+    .stanza {
+      opacity: 0;
+      transform: translateY(34px);
+      transition: opacity 1.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stanza.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Ethereal Text Glows */
+    .glow-gold {
+      color: #fef08a;
+      text-shadow: 0 0 28px rgba(251, 191, 36, 0.6), 0 2px 14px rgba(0, 0, 0, 0.85);
+    }
+
+    .glow-cyan {
+      color: #bae6fd;
+      text-shadow: 0 0 24px rgba(125, 211, 252, 0.55), 0 2px 14px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Glassmorphism Audio Bar */
+    .glass-bar {
+      background: rgba(10, 15, 30, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.18);
+      height: 4px;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fde68a;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(253, 230, 138, 0.7);
+    }
+
+    /* Progress Bar at Top */
+    #ascent-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #e879f9, #fde68a);
+      z-index: 50;
+      box-shadow: 0 0 12px rgba(253, 230, 138, 0.65);
+      transition: width 0.1s ease-out;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-300/30 selection:text-amber-100">
+
+  <!-- Top Ascent Progress Line -->
+  <div id="ascent-progress"></div>
+
+  <!-- Sky & Summit Glow Layers -->
+  <div id="sky-backdrop"></div>
+  <div id="summit-dawn-glow"></div>
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- Layered Parallax Mountain Silhouette Scene -->
+  <div class="mountain-scene" aria-hidden="true">
+    <!-- Far Distant Alpine Range with Crags & Snow Caps -->
+    <svg id="mountain-far" class="mountain-layer" viewBox="0 0 1440 500" preserveAspectRatio="none">
+      <path id="mountain-far-path" fill="#162140" fill-opacity="0.86" d="M0,500 L0,310 L85,255 L145,215 L205,268 L280,220 L365,272 L455,145 L515,205 L560,182 L620,255 L695,210 L765,118 L830,185 L880,165 L945,235 L1030,195 L1115,152 L1185,215 L1250,192 L1325,248 L1440,185 L1440,500 Z" />
+      <!-- Far Ridge Facets & Snow Caps -->
+      <path class="far-snow" fill="rgba(226, 240, 255, 0.22)" d="M145,215 L122,238 L152,234 L172,246 L145,215 Z M455,145 L420,182 L452,174 L485,186 L455,145 Z M765,118 L728,158 L762,148 L798,162 L765,118 Z M1115,152 L1082,188 L1115,178 L1148,190 L1115,152 Z" />
+      <path fill="none" stroke="rgba(186, 230, 253, 0.16)" stroke-width="1.5" d="M145,215 L155,265 M455,145 L468,245 M765,118 L778,235 M1115,152 L1128,245" />
+    </svg>
+
+    <!-- Mid-Range Jagged Crags, Ridges & Snow Fields -->
+    <svg id="mountain-mid" class="mountain-layer" viewBox="0 0 1440 460" preserveAspectRatio="none">
+      <path id="mountain-mid-path" fill="#0d152b" fill-opacity="0.94" d="M0,460 L0,305 L95,245 L195,188 L265,248 L345,215 L430,275 L525,148 L595,218 L645,196 L710,268 L845,126 L925,204 L975,182 L1045,252 L1195,162 L1275,232 L1355,210 L1440,255 L1440,460 Z" />
+      <!-- Mid Ridge Snow Caps & Rock Shading -->
+      <path fill="rgba(15, 23, 42, 0.35)" d="M195,188 L235,280 L165,280 Z M525,148 L565,280 L485,280 Z M845,126 L895,280 L795,280 Z M1195,162 L1245,285 L1145,285 Z" />
+      <path class="mid-snow" fill="rgba(240, 249, 255, 0.26)" d="M195,188 L166,216 L194,208 L224,220 L195,188 Z M525,148 L490,184 L524,174 L558,188 L525,148 Z M845,126 L806,168 L844,156 L884,172 L845,126 Z M1195,162 L1162,196 L1195,186 L1228,198 L1195,162 Z" />
+      <path id="mountain-mid-rim" fill="none" stroke="rgba(186, 230, 253, 0.25)" stroke-width="1.75" d="M95,245 L195,188 L265,248 M430,275 L525,148 L595,218 M710,268 L845,126 L925,204 M1045,252 L1195,162 L1275,232" />
+    </svg>
+
+    <!-- Foreground Summit Ridge & Alpine Treeline -->
+    <svg id="mountain-near" class="mountain-layer" viewBox="0 0 1440 400" preserveAspectRatio="none">
+      <path id="mountain-near-path" fill="#060a14" d="M0,400 L0,275 L110,225 L225,172 L325,242 L415,222 L515,285 L635,152 L720,222 L795,202 L885,265 L985,138 L1085,218 L1215,205 L1335,255 L1440,205 L1440,400 Z" />
+      <!-- Foreground Snow Highlights on Steep Faces -->
+      <path class="near-snow" fill="rgba(254, 249, 195, 0.16)" d="M225,172 L202,198 L226,190 L250,202 L225,172 Z M635,152 L606,184 L634,174 L664,186 L635,152 Z M985,138 L954,172 L984,162 L1016,176 L985,138 Z" />
+      <path id="mountain-near-rim" fill="none" stroke="rgba(253, 230, 138, 0.24)" stroke-width="1.75" d="M110,225 L225,172 L325,242 M515,285 L635,152 L720,222 M885,265 L985,138 L1085,218" />
+      <!-- Subtle Pine / Alpine Treeline Along Lower Foothills -->
+      <path id="alpine-treeline" fill="#04070e" d="M0,400 L0,332 L18,314 L34,332 L46,310 L64,332 L82,308 L102,334 L124,316 L146,336 L172,318 L198,338 L228,322 L258,340 L292,324 L326,342 L365,328 L405,344 L448,330 L492,346 L540,332 L590,348 L645,334 L700,348 L760,332 L820,346 L885,328 L950,344 L1020,326 L1090,342 L1165,324 L1240,338 L1315,322 L1390,336 L1440,325 L1440,400 Z" />
+    </svg>
+  </div>
+
+  <!-- Soft Valley Mist & Fog Layers -->
+  <div id="mist-layer" class="mist-layer" aria-hidden="true"></div>
+  <div id="valley-fog-bank" class="fixed bottom-0 left-0 w-[130%] -left-[15%] h-28 z-[-1] pointer-events-none opacity-45 blur-xl bg-gradient-to-t from-slate-900/80 via-indigo-300/10 to-transparent" aria-hidden="true"></div>
+
+  <!-- Floating Glassmorphic Music Controller -->
+  <header class="fixed top-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-2xl">
+    <div class="glass-bar rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Play / Pause Button -->
+      <div class="flex items-center gap-3">
+        <button 
+          id="audio-toggle-btn" 
+          type="button"
+          class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-300/15 hover:bg-amber-300/25 border border-amber-200/30 text-amber-100 font-inter text-xs sm:text-sm font-medium transition cursor-pointer"
+          aria-label="Play or pause background music"
+        >
+          <span id="play-icon">
+            <!-- Play SVG -->
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+          <span id="pause-icon" class="hidden">
+            <!-- Pause SVG -->
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </span>
+          <span id="audio-btn-label">Play Music</span>
+        </button>
+
+        <!-- Track Title / Status -->
+        <div class="flex flex-col">
+          <span id="track-title" class="font-inter text-xs font-medium text-slate-200 truncate max-w-[130px] sm:max-w-[190px]">
+            Summit Ambient Pad
+          </span>
+          <span id="track-subtitle" class="font-inter text-[10px] text-slate-400">
+            Built-in meditative soundscape
+          </span>
+        </div>
+      </div>
+
+      <!-- Volume & Custom Music Upload -->
+      <div class="flex items-center gap-3 ml-auto">
+        <!-- Volume Control -->
+        <div class="hidden sm:flex items-center gap-2" title="Volume">
+          <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07" />
+          </svg>
+          <input id="volume-slider" type="range" min="0" max="1" step="0.02" value="0.55" class="w-20" aria-label="Volume" />
+        </div>
+
+        <!-- Upload Custom Audio File Button -->
+        <label 
+          for="custom-audio-input" 
+          class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-slate-200 font-inter text-xs cursor-pointer transition flex items-center gap-1.5"
+          title="Load your own .mp3, .wav, or .ogg file"
+        >
+          <svg class="w-3.5 h-3.5 text-amber-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+          </svg>
+          <span>Choose Track</span>
+        </label>
+        <input id="custom-audio-input" type="file" accept="audio/*" class="hidden" />
+      </div>
+    </div>
+  </header>
+
+  <!-- Optional Local Audio Element (Automatically plays music.mp3 if placed in the same GitHub Pages folder) -->
+  <audio id="html-audio-player" src="music.mp3" loop preload="metadata"></audio>
+
+  <!-- Main Contemplative Reading Journey -->
+  <main class="relative z-10 max-w-2xl mx-auto px-6 sm:px-10 pt-36 sm:pt-44 pb-44">
+
+    <!-- Poem Stanzas -->
+    <article class="dreamy-text space-y-16 sm:space-y-20 text-[22px] sm:text-[26px] md:text-[29px] leading-[1.95] text-slate-50/95 font-normal">
+
+      <p class="stanza visible">
+        You stand at the foot of a mountain you did not ask to climb, staring at your own reflection and wondering why you were not built like the others.
+      </p>
+
+      <p class="stanza">
+        They seem stronger. They move effortlessly through the world—popular, wanted, naturally gifted—while you sit in the quiet of your own overthinking, convinced you are a disappointment in a world that only applauds talent.
+      </p>
+
+      <p class="stanza text-amber-100">
+        Do not cling to that past, traveler. Let it go. Be better—not to match the crowd, not to earn their applause, but for yourself.
+      </p>
+
+      <p class="stanza">
+        Where you were not given talent, you will forge strength through effort. Ten times. Fifty times. A hundred times harder than the rest. Take the pain you have carried and use it as the fire that shapes you. The gift hidden inside your past weakness is the climb itself—the long, quiet ascent that transforms you into someone unbreakable.
+      </p>
+
+      <!-- Subtle Divider -->
+      <div class="stanza flex justify-center py-2" aria-hidden="true">
+        <span class="w-20 h-[1px] bg-gradient-to-r from-transparent via-amber-200/50 to-transparent"></span>
+      </div>
+
+      <p class="stanza">
+        And then, high above the clouds, you hear a sound like distant trumpets echoing across the horizon. You look up at the sky and wonder if the final reckoning has arrived. You ask if judgment waits at the gates of heaven, or if grace, mercy, and forgiveness will meet you there.
+      </p>
+
+      <p class="stanza">
+        Yet you are still looking outside yourself for a thunderous answer, just as the warrior once searched for a blank golden scroll to make him whole. There is no secret ingredient written in the sky.
+      </p>
+
+      <p class="stanza">
+        Inner peace does not come from the world ending, nor from pretending your scars never happened. It comes the moment you stop fighting the current of who you are. Like still water reflecting the stars, peace is found when you accept your past, let go of what you cannot control, and stand fully in the present. When you find that stillness inside yourself, nothing can touch you. <span class="glow-cyan">You become invincible.</span>
+      </p>
+
+      <p class="stanza">
+        Becoming like the others was never the goal. Becoming <span class="font-serif-dream italic text-amber-200 text-[1.15em]">yourself</span> was.
+      </p>
+
+      <!-- Summit Section -->
+      <div class="stanza pt-8 pb-4 text-center space-y-8">
+        <p class="text-slate-100">
+          And now, standing at the summit, the universe does not judge you. It only whispers two questions into the wind:
+        </p>
+
+        <div class="py-7 px-5 rounded-3xl bg-white/[0.04] border border-amber-200/20 backdrop-blur-[2px] space-y-4">
+          <p class="font-script-luminous text-4xl sm:text-5xl glow-gold tracking-wide">
+            Who are you?
+          </p>
+          <p class="font-script-luminous text-4xl sm:text-5xl glow-gold tracking-wide">
+            What do you really want?
+          </p>
+        </div>
+      </div>
+
+      <p class="stanza text-center text-slate-200">
+        Take a breath.
+      </p>
+
+      <p class="stanza text-center">
+        The stillness you were searching for has been yours all along, and it lives within you.
+      </p>
+
+      <p class="stanza text-center font-script-luminous text-4xl sm:text-6xl tracking-wide glow-cyan pt-2">
+        You are the chosen one.
+      </p>
+
+      <div class="stanza text-center pt-10 pb-16">
+        <p class="font-script-luminous text-6xl sm:text-8xl tracking-wider glow-gold">
+          Wake up.
+        </p>
+      </div>
+
+    </article>
+
+  </main>
+
+  <!-- Interactive Scripts: Parallax, Particles, Scroll Observer & Dual-Mode Audio Engine -->
+  <script>
+    (function () {
+      /* =====================================================================
+         1. SCROLL REVEAL (INTERSECTION OBSERVER)
+      ===================================================================== */
+      const stanzas = document.querySelectorAll('.stanza');
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+            }
+          });
+        },
+        {
+          threshold: 0.18,
+          rootMargin: '0px 0px -40px 0px',
+        }
+      );
+
+      stanzas.forEach((stanza) => revealObserver.observe(stanza));
+
+      /* =====================================================================
+         2. SCROLL-DRIVEN MOUNTAIN PARALLAX & DYNAMIC COLOR GRADIENT SHIFT
+      ===================================================================== */
+      const skyBackdrop = document.getElementById('sky-backdrop');
+      const mountainFar = document.getElementById('mountain-far');
+      const mountainMid = document.getElementById('mountain-mid');
+      const mountainNear = document.getElementById('mountain-near');
+      const mountainFarPath = document.getElementById('mountain-far-path');
+      const mountainMidPath = document.getElementById('mountain-mid-path');
+      const mountainNearPath = document.getElementById('mountain-near-path');
+      const mistLayer = document.getElementById('mist-layer');
+      const summitDawnGlow = document.getElementById('summit-dawn-glow');
+      const ascentProgress = document.getElementById('ascent-progress');
+
+      // Helper to smoothly interpolate between two RGB colors
+      function lerpColor(c1, c2, t) {
+        const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
+        const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
+        const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      // Sample multi-stop color palette across scroll progress [0..1]
+      function samplePalette(stops, t) {
+        const scaled = t * (stops.length - 1);
+        const idx = Math.min(stops.length - 2, Math.floor(scaled));
+        const localT = scaled - idx;
+        return lerpColor(stops[idx], stops[idx + 1], localT);
+      }
+
+      // Sky gradient keyframes: Foot (Midnight Indigo) -> Mid (Mystic Violet/Teal) -> Summit (Celestial Dawn Gold/Rose)
+      const skyTopStops = [
+        [5, 8, 20],     // Deep midnight
+        [15, 23, 54],   // Starlit indigo
+        [28, 25, 74],   // Twilight violet
+        [36, 37, 82],   // High altitude dusk
+      ];
+      const skyMidStops = [
+        [13, 22, 51],   // Mountain navy
+        [38, 34, 88],   // Aurora violet
+        [76, 42, 102],  // Amethyst mist
+        [72, 61, 115],  // Luminous lavender
+      ];
+      const skyLowStops = [
+        [30, 37, 79],   // Deep ridge blue
+        [67, 56, 118],  // Dusk purple
+        [148, 72, 108], // Rose horizon
+        [217, 134, 92], // Golden summit dawn
+      ];
+      const skyHorizonStops = [
+        [54, 47, 92],   // Shadowed horizon
+        [104, 68, 122], // Twilight glow
+        [205, 112, 108],// Alpenglow rose
+        [251, 191, 104],// Radiant sunrise gold
+      ];
+
+      // Mountain ridge silhouette color shifts as light hits the peaks
+      const farPeakStops = [
+        [22, 33, 64],
+        [44, 38, 86],
+        [78, 52, 98],
+        [114, 74, 106],
+      ];
+      const midPeakStops = [
+        [13, 21, 43],
+        [26, 25, 58],
+        [48, 33, 68],
+        [68, 43, 74],
+      ];
+      const nearPeakStops = [
+        [6, 10, 20],
+        [12, 13, 28],
+        [22, 16, 36],
+        [30, 19, 38],
+      ];
+
+      function updateScrollEffects() {
+        const scrollTop = window.scrollY;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, scrollTop / maxScroll));
+
+        // Update top progress line
+        ascentProgress.style.width = `${(progress * 100).toFixed(1)}%`;
+
+        // Dynamic sky color gradient interpolation
+        const cTop = samplePalette(skyTopStops, progress);
+        const cMid = samplePalette(skyMidStops, progress);
+        const cLow = samplePalette(skyLowStops, progress);
+        const cHor = samplePalette(skyHorizonStops, progress);
+        skyBackdrop.style.background = `linear-gradient(180deg, ${cTop} 0%, ${cMid} 36%, ${cLow} 72%, ${cHor} 100%)`;
+
+        // Shift mountain silhouette tints with the changing sky light
+        mountainFarPath.setAttribute('fill', samplePalette(farPeakStops, progress));
+        mountainMidPath.setAttribute('fill', samplePalette(midPeakStops, progress));
+        mountainNearPath.setAttribute('fill', samplePalette(nearPeakStops, progress));
+
+        // Scroll the mountains upward & zoom gently as you climb toward the summit
+        mountainFar.style.transform = `translate3d(0, ${-progress * 95}px, 0) scale(${1 + progress * 0.08})`;
+        mountainMid.style.transform = `translate3d(0, ${-progress * 55}px, 0) scale(${1 + progress * 0.12})`;
+        mountainNear.style.transform = `translate3d(0, ${-progress * 20}px, 0) scale(${1 + progress * 0.16})`;
+
+        // Warm the mist & brighten golden dawn light near the summit
+        mistLayer.style.background = `linear-gradient(to top, ${samplePalette(nearPeakStops, progress)} 0%, rgba(168, 85, 140, ${(0.12 + progress * 0.22).toFixed(2)}) 55%, transparent 100%)`;
+        summitDawnGlow.style.opacity = (0.18 + progress * 0.78).toFixed(2);
+        summitDawnGlow.style.transform = `translateX(-50%) translateY(${-progress * 45}px) scale(${1 + progress * 0.2})`;
+      }
+
+      window.addEventListener('scroll', updateScrollEffects, { passive: true });
+      updateScrollEffects();
+
+      /* =====================================================================
+         3. STARFIELD & RISING GOLDEN EMBERS CANVAS
+      ===================================================================== */
+      const canvas = document.getElementById('particle-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const stars = Array.from({ length: 95 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height * 0.78,
+        r: Math.random() * 1.4 + 0.3,
+        alpha: Math.random() * 0.8 + 0.2,
+        speed: Math.random() * 0.015 + 0.004,
+      }));
+
+      const embers = Array.from({ length: 24 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2 + 0.8,
+        vy: -(Math.random() * 0.35 + 0.12),
+        vx: (Math.random() - 0.5) * 0.25,
+        alpha: Math.random() * 0.45 + 0.15,
+      }));
+
+      function animateParticles() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Draw twinkling stars
+        for (const s of stars) {
+          s.alpha += s.speed;
+          if (s.alpha > 1 || s.alpha < 0.15) s.speed *= -1;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha.toFixed(2)})`;
+          ctx.fill();
+        }
+
+        // Draw floating golden light motes
+        for (const e of embers) {
+          e.y += e.vy;
+          e.x += e.vx;
+          if (e.y < -10) {
+            e.y = height + 10;
+            e.x = Math.random() * width;
+          }
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(253, 230, 138, ${e.alpha})`;
+          ctx.fill();
+        }
+
+        requestAnimationFrame(animateParticles);
+      }
+      animateParticles();
+
+      /* =====================================================================
+         4. DUAL-MODE AUDIO CONTROLLER
+            - Mode A: Uses HTML5 <audio> if "music.mp3" exists in folder OR
+              if the user selects a local audio file via "Choose Track".
+            - Mode B: Built-in Web Audio API meditative harmonic pad fallback
+              so music works immediately with zero setup!
+      ===================================================================== */
+      const toggleBtn = document.getElementById('audio-toggle-btn');
+      const playIcon = document.getElementById('play-icon');
+      const pauseIcon = document.getElementById('pause-icon');
+      const btnLabel = document.getElementById('audio-btn-label');
+      const trackTitle = document.getElementById('track-title');
+      const trackSubtitle = document.getElementById('track-subtitle');
+      const volumeSlider = document.getElementById('volume-slider');
+      const fileInput = document.getElementById('custom-audio-input');
+      const htmlAudio = document.getElementById('html-audio-player');
+
+      let isPlaying = false;
+      let useHtmlAudio = false;
+
+      // Check if a local "music.mp3" file is available alongside index.html
+      htmlAudio.addEventListener('canplaythrough', () => {
+        if (!useHtmlAudio) {
+          useHtmlAudio = true;
+          trackTitle.textContent = 'music.mp3';
+          trackSubtitle.textContent = 'Custom soundtrack ready';
+        }
+      });
+
+      htmlAudio.addEventListener('error', () => {
+        // No music.mp3 found in directory; stay on built-in ambient synthesizer
+        useHtmlAudio = false;
+      });
+
+      // Handle user selecting their own audio file in the browser
+      fileInput.addEventListener('change', (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        // Stop synth if currently playing
+        stopAmbientSynth();
+
+        const fileURL = URL.createObjectURL(file);
+        htmlAudio.src = fileURL;
+        htmlAudio.volume = parseFloat(volumeSlider.value);
+        useHtmlAudio = true;
+
+        trackTitle.textContent = file.name.replace(/\.[^/.]+$/, '');
+        trackSubtitle.textContent = 'Custom audio loaded';
+
+        htmlAudio.play().then(() => {
+          isPlaying = true;
+          updatePlayUI();
+        }).catch(() => {
+          isPlaying = false;
+          updatePlayUI();
+        });
+      });
+
+      // Web Audio API Meditative Pad Synthesizer (Zero external files required)
+      let audioCtx = null;
+      let masterGain = null;
+      let synthNodes = [];
+      let chordInterval = null;
+
+      function startAmbientSynth() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        masterGain.gain.exponentialRampToValueAtTime(
+          Math.max(0.01, parseFloat(volumeSlider.value) * 0.28),
+          audioCtx.currentTime + 2.5
+        );
+
+        // Warm low-pass filter for soft, distant atmospheric tone
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(520, audioCtx.currentTime);
+
+        filter.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+
+        // Peaceful D-major / B-minor suspended meditative frequencies
+        const chords = [
+          [146.83, 220.00, 293.66, 369.99], // Dmaj
+          [123.47, 185.00, 293.66, 329.63], // Bm7
+          [196.00, 246.94, 293.66, 369.99], // Gmaj7
+          [110.00, 164.81, 220.00, 277.18], // Amaj
+        ];
+
+        let chordIndex = 0;
+
+        const oscs = chords[0].map((freq) => {
+          const osc = audioCtx.createOscillator();
+          const oscGain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          oscGain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+          osc.connect(oscGain);
+          oscGain.connect(filter);
+          osc.start();
+          return osc;
+        });
+
+        synthNodes = oscs;
+
+        // Slowly glide between meditative chords every 8 seconds
+        chordInterval = setInterval(() => {
+          if (!audioCtx || !isPlaying) return;
+          chordIndex = (chordIndex + 1) % chords.length;
+          const nextChord = chords[chordIndex];
+          oscs.forEach((osc, idx) => {
+            osc.frequency.exponentialRampToValueAtTime(
+              nextChord[idx],
+              audioCtx.currentTime + 3.5
+            );
+          });
+        }, 8000);
+      }
+
+      function stopAmbientSynth() {
+        if (chordInterval) {
+          clearInterval(chordInterval);
+          chordInterval = null;
+        }
+        if (masterGain && audioCtx) {
+          try {
+            masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.4);
+          } catch (e) {}
+        }
+        setTimeout(() => {
+          synthNodes.forEach((osc) => {
+            try {
+              osc.stop();
+              osc.disconnect();
+            } catch (e) {}
+          });
+          synthNodes = [];
+        }, 600);
+      }
+
+      function updatePlayUI() {
+        if (isPlaying) {
+          playIcon.classList.add('hidden');
+          pauseIcon.classList.remove('hidden');
+          btnLabel.textContent = 'Pause';
+        } else {
+          playIcon.classList.remove('hidden');
+          pauseIcon.classList.add('hidden');
+          btnLabel.textContent = 'Play Music';
+        }
+      }
+
+      toggleBtn.addEventListener('click', () => {
+        if (isPlaying) {
+          // Pause whichever source is active
+          if (useHtmlAudio) {
+            htmlAudio.pause();
+          } else {
+            stopAmbientSynth();
+          }
+          isPlaying = false;
+          updatePlayUI();
+        } else {
+          if (useHtmlAudio) {
+            htmlAudio.volume = parseFloat(volumeSlider.value);
+            htmlAudio.play().then(() => {
+              isPlaying = true;
+              updatePlayUI();
+            }).catch(() => {
+              // Fallback to synth if audio playback fails
+              useHtmlAudio = false;
+              startAmbientSynth();
+              isPlaying = true;
+              updatePlayUI();
+            });
+          } else {
+            startAmbientSynth();
+            isPlaying = true;
+            updatePlayUI();
+          }
+        }
+      });
+
+      volumeSlider.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        htmlAudio.volume = val;
+        if (masterGain && audioCtx && isPlaying) {
+          masterGain.gain.setTargetAtTime(Math.max(0.001, val * 0.28), audioCtx.currentTime, 0.1);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
